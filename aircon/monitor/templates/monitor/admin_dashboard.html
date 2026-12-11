@@ -1,0 +1,284 @@
+{% extends 'monitor/base.html' %}
+
+{% block title %}Admin Analytics & Energy Control Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Administrator Banner -->
+    <div class="bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-300 text-xs font-semibold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+                    <span>Executive Energy & Facility Control Center</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
+                    Admin Analytics: Power & Cost Oversight
+                </h1>
+                <p class="text-slate-300 text-sm mt-1 max-w-2xl leading-relaxed">
+                    Financial energy audits, kilowatt-hour consumption forecasts, and utility staff patrol accountability for campus operations.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{% url 'admin_report' %}?rate={{ kwh_rate }}" target="_blank"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-lg shadow-purple-600/30 transition-all hover:scale-105">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Print Executive Report</span>
+                </a>
+                <a href="{% url 'records' %}?export=csv"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs transition-colors">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>Download CSV Audit</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rate Simulator Bar -->
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Electricity Tariff Simulator:</span>
+            <span class="text-xs text-slate-500">Currently set at <strong class="text-purple-700">₱{{ kwh_rate|floatformat:2 }} / kWh</strong></span>
+        </div>
+        <form method="GET" class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                <span class="text-xs font-bold text-slate-500">₱</span>
+                <input type="number" step="0.10" min="1" max="50" name="rate" value="{{ kwh_rate }}" class="w-20 bg-transparent text-xs font-black text-slate-800 focus:outline-none">
+                <span class="text-[11px] text-slate-400 font-medium">/ kWh</span>
+            </div>
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-sm transition-colors">
+                Recalculate
+            </button>
+        </form>
+    </div>
+
+    <!-- Financial & Energy KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Daily Consumption -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Est. Daily Power</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">Live Load</span>
+            </div>
+            <div class="my-3">
+                <div class="text-3xl font-black text-slate-900">{{ daily_kwh }} <span class="text-base font-bold text-slate-500">kWh</span></div>
+                <div class="text-xs text-slate-500 mt-0.5">Based on {{ active_ac_units }} operating AC units</div>
+            </div>
+            <div class="text-[11px] text-slate-400 border-t border-slate-100 pt-2">
+                Avg: 1.8 kW per unit • 7 hrs/day
+            </div>
+        </div>
+
+        <!-- Daily Cost -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Est. Daily Cost</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Today</span>
+            </div>
+            <div class="my-3">
+                <div class="text-3xl font-black text-emerald-600">₱{{ daily_cost|floatformat:2 }}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Daily estimated power bill</div>
+            </div>
+            <div class="text-[11px] text-slate-400 border-t border-slate-100 pt-2">
+                Rate applied: ₱{{ kwh_rate|floatformat:2 }} / kWh
+            </div>
+        </div>
+
+        <!-- Monthly Projected Bill -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Monthly Projection</span>
+                <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">22 School Days</span>
+            </div>
+            <div class="my-3">
+                <div class="text-3xl font-black text-purple-700">₱{{ monthly_cost|floatformat:2 }}</div>
+                <div class="text-xs text-slate-500 mt-0.5">{{ monthly_kwh }} kWh estimated/mo</div>
+            </div>
+            <div class="text-[11px] text-slate-400 border-t border-slate-100 pt-2">
+                Academic monthly institutional projection
+            </div>
+        </div>
+
+        <!-- Energy Savings Achieved -->
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-5 shadow-lg shadow-emerald-700/10 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">Est. Money Saved</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold">ROI Metric</span>
+            </div>
+            <div class="my-3">
+                <div class="text-3xl font-black">₱{{ saved_money|floatformat:2 }}</div>
+                <div class="text-xs text-emerald-100 mt-0.5">{{ saved_kwh }} kWh conserved from shut-offs</div>
+            </div>
+            <div class="text-[11px] text-emerald-200 border-t border-white/20 pt-2">
+                {{ total_waste_incidents }} unnecessary run incidents resolved
+            </div>
+        </div>
+    </div>
+
+    <!-- Building-by-Building Financial Energy Breakdown -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Building-by-Building Electricity Consumption & Cost Audit</h3>
+                <p class="text-xs text-slate-500">Live operational loads, daily energy draw, and projected institutional costs.</p>
+            </div>
+            <span class="text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-100">
+                5 Campus Zones Monitored
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-slate-500 font-semibold border-y border-slate-200 uppercase tracking-wider">
+                    <tr>
+                        <th class="py-3 px-4">Building</th>
+                        <th class="py-3 px-4">Floors</th>
+                        <th class="py-3 px-4">Active Classrooms</th>
+                        <th class="py-3 px-4">AC Units (Active/Total)</th>
+                        <th class="py-3 px-4">Est. Daily kWh</th>
+                        <th class="py-3 px-4">Est. Daily Cost</th>
+                        <th class="py-3 px-4">Monthly Cost Projection</th>
+                        <th class="py-3 px-4 text-center">Waste Alerts</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in building_analytics %}
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3.5 px-4 font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-md shadow-sm" style="background-color: {{ item.building.color }};"></span>
+                            <span>{{ item.building.name }}</span>
+                        </td>
+                        <td class="py-3.5 px-4 font-medium text-slate-700">
+                            {{ item.building.total_floors }} Floor{{ item.building.total_floors|pluralize }}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold {% if item.active_rooms > 0 %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-600{% endif %}">
+                                {{ item.active_rooms }} / {{ item.total_rooms }} Rooms
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 font-bold text-slate-800">
+                            {{ item.active_units }} / {{ item.total_units }} Units
+                        </td>
+                        <td class="py-3.5 px-4 font-bold text-blue-600">
+                            {{ item.daily_kwh }} kWh
+                        </td>
+                        <td class="py-3.5 px-4 font-bold text-emerald-600">
+                            ₱{{ item.daily_cost|floatformat:2 }}
+                        </td>
+                        <td class="py-3.5 px-4 font-black text-purple-700">
+                            ₱{{ item.monthly_cost|floatformat:2 }}
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            {% if item.waste_count > 0 %}
+                            <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[11px]">
+                                {{ item.waste_count }}
+                            </span>
+                            {% else %}
+                            <span class="text-slate-400">0</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Staff Patrol Inspection & Accountability Audit -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Inspection Progress Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Utility Patrol Compliance</h3>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            </div>
+            <p class="text-xs text-slate-500">Daily verification status conducted by Sir Mike Monzon.</p>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                <div class="text-3xl font-black text-slate-900">{{ rooms_inspected_today }} / {{ total_classrooms }}</div>
+                <div class="text-xs text-slate-500 mt-1">Classrooms Inspected Today</div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 mt-3 overflow-hidden">
+                    <div class="bg-blue-600 h-2.5 rounded-full transition-all" style="width: {{ inspection_percentage }}%;"></div>
+                </div>
+                <div class="text-[11px] font-bold text-blue-600 mt-1.5">{{ inspection_percentage }}% Completion</div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between text-slate-600">
+                    <span>Designated Staff:</span>
+                    <strong class="text-slate-900">Sir Mike Monzon</strong>
+                </div>
+                <div class="flex items-center justify-between text-slate-600">
+                    <span>Logs Recorded Today:</span>
+                    <strong class="text-slate-900">{{ logs_today_count }} entries</strong>
+                </div>
+                <div class="flex items-center justify-between text-slate-600">
+                    <span>Latest Patrol Log:</span>
+                    <strong class="text-slate-900">{{ latest_patrol_log.timestamp|date:"h:i A"|default:"Pending" }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Audit Stream -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Recent Patrol Audit Stream</h3>
+                    <p class="text-xs text-slate-500">Real-time log submissions verified by utility personnel</p>
+                </div>
+                <a href="{% url 'records' %}" class="text-xs font-bold text-blue-600 hover:text-blue-700">
+                    View Full Archive &rarr;
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50 text-slate-500 font-semibold border-y border-slate-200 uppercase tracking-wider">
+                        <tr>
+                            <th class="py-2.5 px-3">Classroom</th>
+                            <th class="py-2.5 px-3">Status</th>
+                            <th class="py-2.5 px-3">Temp</th>
+                            <th class="py-2.5 px-3">Action</th>
+                            <th class="py-2.5 px-3">Time</th>
+                            <th class="py-2.5 px-3">Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for audit in recent_audits %}
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-2.5 px-3 font-bold text-slate-900">
+                                {{ audit.classroom.room_number }}
+                            </td>
+                            <td class="py-2.5 px-3">
+                                {% if audit.status == 'ON' %}
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">ON</span>
+                                {% else %}
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">OFF</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-2.5 px-3 font-bold text-slate-800">
+                                {{ audit.temperature }}°C
+                            </td>
+                            <td class="py-2.5 px-3 font-medium text-slate-700">
+                                {{ audit.get_action_display }}
+                            </td>
+                            <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">
+                                {{ audit.timestamp|date:"M d, h:i A" }}
+                            </td>
+                            <td class="py-2.5 px-3 text-slate-500 truncate max-w-xs">
+                                {{ audit.remarks|default:"Routine verification" }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

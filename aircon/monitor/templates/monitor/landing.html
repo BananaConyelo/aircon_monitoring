@@ -1,0 +1,391 @@
+{% extends 'monitor/base.html' %}
+{% load static %}
+
+{% block title %}Campus Aircon Monitor - Interactive School Map{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Welcome Banner & System Status -->
+    <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-slate-900/10 relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Classroom Aircon & Energy Usage Monitor • Active Shift</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
+                    Welcome, {% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}
+                </h1>
+                <p class="text-slate-300 text-sm mt-1 max-w-2xl leading-relaxed">
+                    Digital facility monitoring dashboard. Click any building on the interactive campus map below to view and log aircon operating times and temperatures.
+                </p>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{% url 'log_create' %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-600/30 transition-all hover:scale-105">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span>Record New Log</span>
+                </a>
+                <a href="{% url 'summary' %}" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-sm transition-all">
+                    <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span>Energy Summary</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Metric Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Metric 1: Total Classrooms -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            </div>
+            <div>
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Classrooms</div>
+                <div class="text-2xl font-black text-slate-900">{{ total_classrooms }}</div>
+                <div class="text-[11px] text-slate-400">Across 5 Buildings</div>
+            </div>
+        </div>
+
+        <!-- Metric 2: Aircons ON -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                <span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            </div>
+            <div>
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aircon ON</div>
+                <div class="text-2xl font-black text-emerald-600">{{ active_ac }}</div>
+                <div class="text-[11px] text-emerald-700 font-medium">Currently Cooling</div>
+            </div>
+        </div>
+
+        <!-- Metric 3: Aircons OFF -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+            </div>
+            <div>
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aircon OFF</div>
+                <div class="text-2xl font-black text-slate-700">{{ off_ac }}</div>
+                <div class="text-[11px] text-slate-400">Power Saved</div>
+            </div>
+        </div>
+
+        <!-- Metric 4: Average Recorded Temp -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            </div>
+            <div>
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Temp</div>
+                <div class="text-2xl font-black text-slate-900">{{ avg_temp }}°C</div>
+                <div class="text-[11px] text-emerald-600 font-medium">Target: 24.0°C</div>
+            </div>
+        </div>
+
+        <!-- Metric 5: Energy Waste Flags -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-4 col-span-2 lg:col-span-1">
+            <div class="w-12 h-12 rounded-xl {% if waste_logs_today > 0 %}bg-amber-50 text-amber-600{% else %}bg-slate-50 text-slate-400{% endif %} flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <div>
+                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Waste Alerts</div>
+                <div class="text-2xl font-black {% if waste_logs_today > 0 %}text-amber-600{% else %}text-slate-800{% endif %}">{{ waste_logs_today }}</div>
+                <div class="text-[11px] text-slate-400">Classrooms Flagged</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE CAMPUS MAP SECTION -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                    <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Interactive School Building Layout</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Click any building block to enter and inspect its classrooms, record temperatures, and log aircon ON/OFF status.
+                </p>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Live Clickable Map</span>
+                </span>
+                <button type="button" onclick="toggleBlueprintModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 shadow-sm transition-colors">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span>View Blueprint Image</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Campus Interactive Canvas matching the user's diagram layout -->
+        <div class="p-4 sm:p-8 flex justify-center bg-slate-100/60">
+            <div class="campus-frame w-full max-w-4xl rounded-2xl p-4 sm:p-8 aspect-[1.4/1] relative select-none">
+                
+                <!-- TOP CENTER: NB BUILDING -->
+                {% with nb=building_map.nb %}
+                <a href="{% if nb %}{% url 'building_detail' code=nb.code %}{% else %}#{% endif %}"
+                   class="map-building map-nb building-hover absolute top-[4%] left-[28%] w-[36%] h-[13%] rounded-md flex flex-col items-center justify-center text-white shadow-lg transition-all group"
+                   style="background-color: #221258;"
+                   title="Click to view NB Classrooms">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl sm:text-3xl font-extrabold tracking-wider">NB</span>
+                        {% if nb and nb.active_ac_count > 0 %}
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        {% endif %}
+                    </div>
+                    <div class="hidden group-hover:flex items-center gap-2 text-[10px] sm:text-xs text-blue-200 mt-0.5">
+                        <span>{{ nb.total_classrooms }} Rooms</span>
+                        <span>•</span>
+                        <span class="text-emerald-300 font-bold">{{ nb.active_ac_count }} AC ON</span>
+                        <span>•</span>
+                        <span>Avg {{ nb.average_temperature|default:"24" }}°C</span>
+                    </div>
+                    <!-- Indicator Pill -->
+                    <span class="absolute -top-3 -right-2 px-2 py-0.5 rounded-full bg-blue-500 text-white text-[10px] font-bold shadow opacity-90 group-hover:scale-110 transition-transform">
+                        {{ nb.active_ac_count }}/{{ nb.total_classrooms }} Active
+                    </span>
+                </a>
+                {% endwith %}
+
+                <!-- LEFT STACK: LIBRARY (Top Left) -->
+                {% with lib=building_map.library %}
+                <a href="{% if lib %}{% url 'building_detail' code=lib.code %}{% else %}#{% endif %}"
+                   class="map-building map-library building-hover absolute top-[27%] left-[4.5%] w-[11%] h-[19%] rounded-t-md flex flex-col items-center justify-center text-white shadow-md transition-all group"
+                   style="background-color: #3d1618;"
+                   title="Click to view LIBRARY Classrooms">
+                    <span class="text-xs sm:text-sm font-bold tracking-wide text-center px-1">LIBRARY</span>
+                    <span class="hidden group-hover:inline-block text-[9px] text-amber-200 font-semibold mt-1">
+                        {{ lib.total_classrooms }} Rooms
+                    </span>
+                    <span class="absolute -top-2.5 -left-2 px-1.5 py-0.5 rounded-full bg-amber-700 text-white text-[9px] font-bold shadow">
+                        {{ lib.active_ac_count }} ON
+                    </span>
+                </a>
+                {% endwith %}
+
+                <!-- LEFT STACK: DFA (Bottom Left, directly attached below Library) -->
+                {% with dfa=building_map.dfa %}
+                <a href="{% if dfa %}{% url 'building_detail' code=dfa.code %}{% else %}#{% endif %}"
+                   class="map-building map-dfa building-hover absolute top-[46%] left-[4.5%] w-[11%] h-[46%] rounded-b-md flex flex-col items-center justify-end pb-8 sm:pb-12 text-white shadow-md transition-all group"
+                   style="background-color: #5f142f;"
+                   title="Click to view DFA Classrooms">
+                    <span class="text-xl sm:text-2xl font-bold tracking-wider">DFA</span>
+                    <span class="hidden group-hover:inline-block text-[10px] text-pink-200 font-medium mt-1">
+                        {{ dfa.active_ac_count }}/{{ dfa.total_classrooms }} Active
+                    </span>
+                    <span class="absolute bottom-2 px-2 py-0.5 rounded-full bg-pink-900/80 text-[10px] text-pink-100 font-semibold">
+                        {{ dfa.total_classrooms }} Rooms
+                    </span>
+                </a>
+                {% endwith %}
+
+                <!-- CENTER HORIZONTAL: ANNEX (Main Wing) -->
+                {% with annex_main=building_map.annex_main %}
+                <a href="{% url 'building_detail' code='annex-main' %}"
+                   class="map-building map-annex-main building-hover absolute top-[27%] left-[28%] w-[62%] h-[19%] rounded-tl-md rounded-tr-md flex flex-col items-center justify-center text-white shadow-lg transition-all group z-10"
+                   style="background-color: #26239e;"
+                   title="Click to view ANNEX Main Wing Classrooms">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl sm:text-4xl font-extrabold tracking-widest">ANNEX</span>
+                        <span class="hidden sm:inline-block text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">Main Academic Wing</span>
+                    </div>
+                    <div class="hidden group-hover:flex items-center gap-3 text-xs text-blue-200 mt-1">
+                        <span>Click to View Classrooms</span>
+                        <span>•</span>
+                        <span class="text-emerald-300 font-bold">6 Classrooms Monitored</span>
+                    </div>
+                    <!-- Corner badge -->
+                    <span class="absolute top-2 right-3 px-2 py-0.5 rounded-full bg-blue-700 text-white text-[10px] font-bold shadow">
+                        Main Wing
+                    </span>
+                </a>
+                {% endwith %}
+
+                <!-- RIGHT VERTICAL: ANNEX (East Wing, connecting down from the right edge of horizontal Annex) -->
+                {% with annex_east=building_map.annex_east %}
+                <a href="{% url 'building_detail' code='annex-east' %}"
+                   class="map-building map-annex-east building-hover absolute top-[46%] left-[80.5%] w-[9.5%] h-[48%] rounded-b-md flex flex-col items-center justify-center text-white shadow-md transition-all group"
+                   style="background-color: #1d5656;"
+                   title="Click to view ANNEX East Wing Classrooms">
+                    <span class="text-xs sm:text-sm font-bold tracking-wider text-center px-1">ANNEX</span>
+                    <span class="text-[9px] text-teal-200 uppercase font-semibold mt-0.5">East Wing</span>
+                    <span class="hidden group-hover:inline-block text-[10px] text-teal-100 font-semibold mt-2">
+                        4 Rooms
+                    </span>
+                    <span class="absolute bottom-3 px-1.5 py-0.5 rounded-full bg-teal-900 text-white text-[9px] font-bold shadow">
+                        East Wing
+                    </span>
+                </a>
+                {% endwith %}
+
+                <!-- Watermark / Compass info -->
+                <div class="campus-map-watermark absolute bottom-3 left-4 text-[10px] text-slate-400 font-mono tracking-wider flex items-center gap-2 pointer-events-none">
+                    <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                    <span>CAMPUS GROUND LAYOUT MAP</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Building Quick Navigation Cards Below Map -->
+        <div class="p-6 bg-white border-t border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">School Buildings Directory</h3>
+                <span class="text-xs text-slate-500">Click any card to inspect building classrooms</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                {% for b in buildings %}
+                <a href="{% url 'building_detail' code=b.code %}"
+                   class="p-4 rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all group bg-gradient-to-b from-white to-slate-50 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="w-4 h-4 rounded-md shadow-sm" style="background-color: {{ b.color }};"></span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full {% if b.active_ac_count > 0 %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-600{% endif %}">
+                                {{ b.active_ac_count }} AC ON
+                            </span>
+                        </div>
+                        <h4 class="text-base font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors">
+                            {{ b.name }}
+                        </h4>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">
+                            {{ b.description }}
+                        </p>
+                    </div>
+
+                    <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-600 font-semibold">{{ b.total_floors }} Floors • {{ b.total_classrooms }} Rooms</span>
+                        <span class="text-blue-600 font-bold group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                            View
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Monitoring Activity Section -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Recent Aircon & Temperature Logs</h3>
+                <p class="text-xs text-slate-500">Live operational updates recorded by utility staff</p>
+            </div>
+            <a href="{% url 'records' %}" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                <span>View Full Log History</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-slate-500 font-semibold border-y border-slate-200 uppercase tracking-wider">
+                    <tr>
+                        <th class="py-3 px-4">Classroom</th>
+                        <th class="py-3 px-4">Building</th>
+                        <th class="py-3 px-4">AC Status</th>
+                        <th class="py-3 px-4">Temperature</th>
+                        <th class="py-3 px-4">Action</th>
+                        <th class="py-3 px-4">Time Recorded</th>
+                        <th class="py-3 px-4">Staff</th>
+                        <th class="py-3 px-4">Remarks</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for log in recent_logs %}
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3 px-4 font-bold text-slate-900">
+                            {{ log.classroom.room_number }}
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                                <span class="w-2 h-2 rounded-full" style="background-color: {{ log.classroom.building.color }};"></span>
+                                {{ log.classroom.building.name }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if log.status == 'ON' %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                ON
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
+                                OFF
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="font-bold text-slate-800 text-sm">{{ log.temperature }}°C</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium text-[11px]">
+                                {{ log.get_action_display }}
+                            </span>
+                            {% if log.is_energy_waste %}
+                            <span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">Waste Flag</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-slate-500">
+                            {{ log.timestamp|date:"M d, Y - h:i A" }}
+                        </td>
+                        <td class="py-3 px-4 font-medium text-slate-700">
+                            {{ log.staff_name }}
+                        </td>
+                        <td class="py-3 px-4 text-slate-500 italic max-w-xs truncate">
+                            {{ log.remarks|default:"Routine verification" }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-8 text-slate-400">
+                            No aircon logs recorded yet today. Click "Record New Log" to begin.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for comparing with user-uploaded blueprint -->
+<div id="blueprintModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">School Building Layout Blueprint</h3>
+                <p class="text-xs text-slate-500">Original layout reference uploaded for building positioning</p>
+            </div>
+            <button onclick="toggleBlueprintModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="py-4 flex justify-center">
+            <img src="{% static 'img/campus_layout.png' %}" alt="School Layout" class="max-h-[60vh] object-contain rounded-xl border border-slate-200 shadow-sm">
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Layout: NB (Top Center) • LIBRARY & DFA (Left Stack) • ANNEX (Center & East Wing)</span>
+            <button onclick="toggleBlueprintModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">
+                Back to Interactive Map
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleBlueprintModal() {
+    const modal = document.getElementById('blueprintModal');
+    modal.classList.toggle('hidden');
+}
+</script>
+{% endblock %}

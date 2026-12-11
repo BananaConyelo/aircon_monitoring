@@ -1,0 +1,149 @@
+{% extends 'monitor/base.html' %}
+
+{% block title %}{% if is_edit %}Edit Classroom - {{ classroom.room_number }}{% else %}Add New Classroom{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-6">
+
+    <!-- Header Navigation -->
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">
+                <span>Facility Administration • Classroom Management</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                {% if is_edit %}Edit Classroom: {{ classroom.room_number }}{% else %}Add New Classroom{% endif %}
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Specify room number, assign to a floor category (e.g. 1st Floor, 2nd Floor), and set air-conditioning specs.
+            </p>
+        </div>
+
+        <a href="{% if building %}{% url 'building_detail' code=building.code %}{% elif classroom %}{% url 'building_detail' code=classroom.building.code %}{% else %}{% url 'landing' %}{% endif %}"
+           class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            <span>Cancel</span>
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 p-6 sm:p-8">
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+
+            <!-- Building Selector -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="{{ form.building.id_for_label }}">
+                    School Building <span class="text-red-500">*</span>
+                </label>
+                {{ form.building }}
+                {% if form.building.errors %}
+                <p class="text-xs text-red-600 mt-1">{{ form.building.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Room Number & Floor Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Room Number -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="{{ form.room_number.id_for_label }}">
+                        Classroom / Room Number <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.room_number }}
+                    {% if form.room_number.errors %}
+                    <p class="text-xs text-red-600 mt-1">{{ form.room_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Floor Category Selection / Input -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider" for="{{ form.floor.id_for_label }}">
+                            Floor Category <span class="text-red-500">*</span>
+                        </label>
+                        <span class="text-[10px] text-blue-600 font-semibold">Select or Type New</span>
+                    </div>
+                    {{ form.floor }}
+                    <datalist id="floorPresets">
+                        <option value="Ground Floor">
+                        <option value="1st Floor">
+                        <option value="2nd Floor">
+                        <option value="3rd Floor">
+                        <option value="4th Floor">
+                        <option value="5th Floor">
+                        <option value="Basement">
+                        <option value="Mezzanine">
+                    </datalist>
+                    {% if form.floor.errors %}
+                    <p class="text-xs text-red-600 mt-1">{{ form.floor.errors.0 }}</p>
+                    {% endif %}
+                    
+                    <!-- Quick Floor Chips -->
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <button type="button" onclick="setFloor('1st Floor')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[10px] font-semibold transition-colors">1st Floor</button>
+                        <button type="button" onclick="setFloor('2nd Floor')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[10px] font-semibold transition-colors">2nd Floor</button>
+                        <button type="button" onclick="setFloor('3rd Floor')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[10px] font-semibold transition-colors">3rd Floor</button>
+                        <button type="button" onclick="setFloor('Ground Floor')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[10px] font-semibold transition-colors">Ground Floor</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AC Units Count & AC Brand -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="{{ form.ac_count.id_for_label }}">
+                        Number of Aircon Units
+                    </label>
+                    {{ form.ac_count }}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="{{ form.ac_brand.id_for_label }}">
+                        AC Brand / Model
+                    </label>
+                    {{ form.ac_brand }}
+                </div>
+            </div>
+
+            <!-- Initial Status & Current Temp -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="{{ form.current_status.id_for_label }}">
+                        Aircon Status
+                    </label>
+                    {{ form.current_status }}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5" for="{{ form.current_temp.id_for_label }}">
+                        Current Ambient Temp (°C)
+                    </label>
+                    {{ form.current_temp }}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+                <a href="{% if building %}{% url 'building_detail' code=building.code %}{% elif classroom %}{% url 'building_detail' code=classroom.building.code %}{% else %}{% url 'landing' %}{% endif %}"
+                   class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-xs transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition-all flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <span>{% if is_edit %}Save Changes{% else %}Add Classroom{% endif %}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+function setFloor(floorName) {
+    const input = document.getElementById('{{ form.floor.id_for_label }}');
+    if (input) {
+        input.value = floorName;
+    }
+}
+</script>
+{% endblock %}

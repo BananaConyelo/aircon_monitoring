@@ -1,0 +1,271 @@
+{% extends 'monitor/base.html' %}
+
+{% block title %}Project Charter & Functional Requirements Specification{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-8 py-4">
+
+    <!-- Document Header -->
+    <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold mb-3">
+            <span>Project Specification & Scope Document</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight">Classroom Aircon & Energy Usage Monitor Log</h1>
+        <p class="text-slate-300 text-sm mt-2 max-w-3xl leading-relaxed">
+            Formal technical specification, stakeholder responsibilities, system boundaries, work breakdown structure (WBS), and functional requirements mapping.
+        </p>
+    </div>
+
+    <!-- 1. Stakeholder Identification -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-black text-sm flex items-center justify-center">1</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Target Stakeholder Identification</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs uppercase font-bold text-slate-400">Stakeholder Role</div>
+                <div class="text-lg font-bold text-slate-900 mt-1">Utility Staff</div>
+                <div class="text-xs text-blue-600 font-semibold mt-0.5">Facility & Energy Operations</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs uppercase font-bold text-slate-400">Designated Personnel</div>
+                <div class="text-lg font-bold text-slate-900 mt-1">Sir Mike Monzon</div>
+                <div class="text-xs text-slate-500 mt-0.5">Campus Facility Custodian</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs uppercase font-bold text-slate-400">System Permission</div>
+                <div class="text-lg font-bold text-emerald-600 mt-1">Full Logging & Review</div>
+                <div class="text-xs text-slate-500 mt-0.5">Single-Role Operator</div>
+            </div>
+        </div>
+
+        <div class="mt-4 p-4 rounded-2xl bg-blue-50/60 border border-blue-100 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-blue-900">Role & Responsibility:</strong> The utility staff (Sir Mike Monzon) will use the system to monitor and record classroom air-conditioning activities. Instead of relying on handwritten paper logbooks, they digitally record classroom temperatures, aircon operating times, and shut-off times to maintain organized records and reduce unnecessary electricity consumption.
+        </div>
+    </div>
+
+    <!-- 2. Project Charter & Objectives -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-black text-sm flex items-center justify-center">2</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Project Charter & Objectives</h2>
+        </div>
+
+        <div class="prose prose-sm text-slate-600 max-w-none">
+            <p>
+                <strong>Project Description:</strong> The Classroom Aircon & Energy Usage Monitor Log is a digital tracking system designed specifically for utility staff. It allows them to record classroom temperatures, air-conditioning operating times, and shut-off times. The system aims to provide organized digital records, improve monitoring activities, and help reduce unnecessary electricity consumption.
+            </p>
+        </div>
+
+        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mt-6 mb-3">Project Objectives</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
+                <span class="text-xs text-slate-700 font-medium">Provide utility staff with a digital platform for recording classroom temperatures.</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
+                <span class="text-xs text-slate-700 font-medium">Allow staff to record air-conditioning ON and OFF times.</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center flex-shrink-0">3</span>
+                <span class="text-xs text-slate-700 font-medium">Maintain organized and accessible classroom aircon usage records.</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center flex-shrink-0">4</span>
+                <span class="text-xs text-slate-700 font-medium">Help identify classrooms where air-conditioning units are unnecessarily left running.</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3 sm:col-span-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center flex-shrink-0">5</span>
+                <span class="text-xs text-slate-700 font-medium">Promote energy conservation through proper monitoring and recording.</span>
+            </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+            <div>
+                <span class="text-slate-400 block font-semibold">Duration:</span>
+                <span class="font-bold text-slate-900">4 Weeks</span>
+            </div>
+            <div>
+                <span class="text-slate-400 block font-semibold">Architecture:</span>
+                <span class="font-bold text-slate-900">Django 6 + SQLite3</span>
+            </div>
+            <div>
+                <span class="text-slate-400 block font-semibold">User Role:</span>
+                <span class="font-bold text-slate-900">Utility Staff</span>
+            </div>
+            <div>
+                <span class="text-slate-400 block font-semibold">Target Units:</span>
+                <span class="font-bold text-slate-900">5 School Buildings</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Project Scope: In Scope vs Out of Scope -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-black text-sm flex items-center justify-center">3</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Project Scope Statement</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+            <!-- In Scope -->
+            <div class="p-5 rounded-2xl bg-emerald-50/50 border border-emerald-200">
+                <h3 class="text-sm font-bold text-emerald-900 uppercase tracking-wider flex items-center gap-2 mb-3">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <span>In Scope (Included)</span>
+                </h3>
+                <ul class="space-y-2 text-xs text-emerald-950 font-medium">
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Utility staff login authentication
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Interactive campus layout & classroom selection
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Recording classroom temperatures (°C)
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Recording aircon ON times
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Recording aircon OFF / shut-off times
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Automatic date and time timestamp recording
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Viewing, filtering, and managing previous logs
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Generating aircon usage and energy waste summaries
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Out of Scope -->
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2 mb-3">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <span>Out of Scope (Excluded)</span>
+                </h3>
+                <ul class="space-y-2 text-xs text-slate-600">
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        Automatic hardware aircon remote control
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        Physical IoT temperature sensors
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        Electricity utility billing integration
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        Remote automated aircon shut-off hardware
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        Multiple user roles or complex administrator hierarchies
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. System Requirements & Feature Matrix -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-black text-sm flex items-center justify-center">4</span>
+            <h2 class="text-xl font-extrabold text-slate-900">System Requirements & Feature Matrix</h2>
+        </div>
+
+        <div class="overflow-x-auto mt-4">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 text-slate-700 font-bold border-y border-slate-200 uppercase tracking-wider">
+                    <tr>
+                        <th class="py-3 px-4">#</th>
+                        <th class="py-3 px-4">Requirement</th>
+                        <th class="py-3 px-4">Description</th>
+                        <th class="py-3 px-4">Implementation Page & Route</th>
+                        <th class="py-3 px-4">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">1</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">Login</td>
+                        <td class="py-3 px-4">Allow utility staff to access the system.</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">/login/ (Sir Mike Monzon Portal)</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Implemented</span></td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">2</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">Classroom Management</td>
+                        <td class="py-3 px-4">Select or identify a classroom via interactive map or building directory.</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">/ (Map) & /building/&lt;code&gt;/</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Implemented</span></td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">3</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">Temperature Logging</td>
+                        <td class="py-3 px-4">Record classroom temperature in Celsius with step controls and presets.</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">/log/ & /log/&lt;classroom_id&gt;/</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Implemented</span></td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">4</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">Aircon ON Logging</td>
+                        <td class="py-3 px-4">Record when the aircon is turned on, updating classroom status.</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">/log/ & 1-Click /quick-toggle/</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Implemented</span></td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">5</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">Aircon OFF Logging</td>
+                        <td class="py-3 px-4">Record when the aircon is turned off / shut down.</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">/log/ & 1-Click /quick-toggle/</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Implemented</span></td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">6</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">Automatic Timestamp</td>
+                        <td class="py-3 px-4">Automatically record the date and time of all monitoring entries.</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">Automated in Backend & Form</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Implemented</span></td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">7</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">View Records</td>
+                        <td class="py-3 px-4">Allow utility staff to view, filter, search, and export previous logs.</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">/records/ (with CSV export)</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Implemented</span></td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">8</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">Usage Summary</td>
+                        <td class="py-3 px-4">Display recorded aircon usage information and energy waste alerts.</td>
+                        <td class="py-3 px-4 font-mono text-slate-600">/summary/ (Analytics & Report)</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Implemented</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

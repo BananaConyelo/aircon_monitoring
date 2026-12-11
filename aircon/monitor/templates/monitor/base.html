@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Classroom Aircon & Energy Usage Monitor Log{% endblock %}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a',
+                        accent: '#0284c7',
+                        nb: '#221258',
+                        lib: '#3d1618',
+                        dfa: '#5f142f',
+                        annexMain: '#26239e',
+                        annexEast: '#1d5656',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .campus-frame {
+            border: 3px solid #0099ff;
+            background-color: #ffffff;
+            position: relative;
+            box-shadow: 0 10px 25px -5px rgba(0, 153, 255, 0.15);
+        }
+        .building-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .building-hover:hover {
+            transform: translateY(-3px) scale(1.01);
+            filter: drop-shadow(0 12px 20px rgba(0,0,0,0.25));
+        }
+        @media (max-width: 767px) {
+            .campus-frame {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-areas:
+                    "nb nb"
+                    "library annex-main"
+                    "dfa annex-east";
+                gap: 0.75rem;
+                aspect-ratio: auto;
+                padding: 1rem;
+            }
+            .campus-frame > .map-building {
+                position: relative;
+                inset: auto;
+                width: auto;
+                height: auto;
+                min-width: 0;
+                min-height: 5.5rem;
+                padding: 0.75rem;
+                border-radius: 0.75rem;
+                text-align: center;
+            }
+            .campus-frame > .map-nb {
+                grid-area: nb;
+            }
+            .campus-frame > .map-library {
+                grid-area: library;
+            }
+            .campus-frame > .map-dfa {
+                grid-area: dfa;
+            }
+            .campus-frame > .map-annex-main {
+                grid-area: annex-main;
+            }
+            .campus-frame > .map-annex-east {
+                grid-area: annex-east;
+            }
+            .campus-frame .map-building > .absolute {
+                display: none;
+            }
+            .campus-frame > .campus-map-watermark {
+                position: static;
+                grid-column: 1 / -1;
+            }
+            .campus-frame .building-hover:hover {
+                transform: none;
+                filter: none;
+            }
+        }
+        .pulse-dot {
+            animation: pulse-animation 2s infinite;
+        }
+        @keyframes pulse-animation {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand / Logo -->
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'landing' %}" class="flex items-center gap-2.5 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-sky-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-base font-bold text-slate-900 tracking-tight">Aircon & Energy Monitor</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Navigation Links -->
+                {% if user.is_authenticated %}
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+                    <a href="{% url 'landing' %}" class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'landing' or request.resolver_match.url_name == 'building_detail' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %} transition-colors flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                        Campus Map & Rooms
+                    </a>
+
+                    <a href="{% url 'log_create' %}" class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'log_create' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %} transition-colors flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Record Temp & Aircon
+                    </a>
+
+                    <a href="{% url 'records' %}" class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'records' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %} transition-colors flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        Daily Log Records
+                    </a>
+
+                    <a href="{% url 'summary' %}" class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'summary' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %} transition-colors flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        Usage Summary
+                    </a>
+
+                </nav>
+
+                <!-- User Profile & Logout -->
+                <div class="flex items-center gap-2">
+                    <!-- Avatar + Info -->
+                    <div class="hidden sm:flex items-center gap-2.5">
+                        <!-- Avatar Circle with initials -->
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-sky-400 flex items-center justify-center text-white text-xs font-bold shadow-sm flex-shrink-0">
+                            {% if user.first_name %}{{ user.first_name|first }}{{ user.last_name|first }}{% else %}{{ user.username|first|upper }}{% endif %}
+                        </div>
+                        <!-- Name & Role stacked -->
+                        <div class="leading-tight">
+                            <p class="text-sm font-semibold text-slate-800 whitespace-nowrap">{% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}</p>
+                            <p class="text-[11px] text-blue-600 font-medium">Utility Staff</p>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="hidden sm:block w-px h-6 bg-slate-200 mx-1"></div>
+
+                    <!-- Logout -->
+                    <a href="{% url 'logout' %}" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        <span class="hidden sm:inline">Logout</span>
+                    </a>
+
+                    <!-- Mobile Hamburger Button -->
+                    <button id="mobile-menu-button" type="button" class="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" aria-label="Toggle navigation menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                {% else %}
+                <div>
+                    <a href="{% url 'login' %}" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors">
+                        Sign In
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        {% if user.is_authenticated %}
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-sm px-4 pt-3 pb-4 shadow-lg space-y-1.5 animate-fadeIn">
+            <!-- User Info for Extra Small Screens (< sm) -->
+            <div class="flex sm:hidden items-center gap-2.5 pb-3 border-b border-slate-100 mb-2">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-sky-400 flex items-center justify-center text-white text-xs font-bold shadow-sm flex-shrink-0">
+                    {% if user.first_name %}{{ user.first_name|first }}{{ user.last_name|first }}{% else %}{{ user.username|first|upper }}{% endif %}
+                </div>
+                <div class="leading-tight">
+                    <p class="text-sm font-semibold text-slate-800 whitespace-nowrap">{% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}</p>
+                    <p class="text-xs text-blue-600 font-medium">Utility Staff</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <a href="{% url 'landing' %}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'landing' or request.resolver_match.url_name == 'building_detail' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-700 hover:bg-slate-100{% endif %} transition-colors">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                <span>Campus Map & Rooms</span>
+            </a>
+
+            <a href="{% url 'log_create' %}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'log_create' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-700 hover:bg-slate-100{% endif %} transition-colors">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <span>Record Temp & Aircon</span>
+            </a>
+
+            <a href="{% url 'records' %}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'records' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-700 hover:bg-slate-100{% endif %} transition-colors">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                <span>Daily Log Records</span>
+            </a>
+
+            <a href="{% url 'summary' %}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'summary' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-700 hover:bg-slate-100{% endif %} transition-colors">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                <span>Usage Summary</span>
+            </a>
+
+            <!-- Mobile Sign Out -->
+            <div class="pt-2 border-t border-slate-100 sm:hidden">
+                <a href="{% url 'logout' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Alert / Toast Messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl border flex items-center justify-between shadow-sm transition-all
+            {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
+            {% elif message.tags == 'error' %}bg-red-50 border-red-200 text-red-800
+            {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+            <div class="flex items-center gap-3">
+                {% if message.tags == 'success' %}
+                <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                {% else %}
+                <svg class="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                {% endif %}
+                <span class="text-sm font-medium">{{ message }}</span>
+            </div>
+            <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Body -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+            <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-700">Classroom Aircon & Energy Usage Monitor Log</span>
+                <span>•</span>
+                <span>Utility Operations by Sir Mike Monzon</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-slate-400">Energy Conservation & Efficiency Portal</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileBtn = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const hamburgerIcon = document.getElementById('hamburger-icon');
+            const closeIcon = document.getElementById('close-icon');
+
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const isHidden = mobileMenu.classList.contains('hidden');
+                    if (isHidden) {
+                        mobileMenu.classList.remove('hidden');
+                        if (hamburgerIcon) hamburgerIcon.classList.add('hidden');
+                        if (closeIcon) closeIcon.classList.remove('hidden');
+                    } else {
+                        mobileMenu.classList.add('hidden');
+                        if (hamburgerIcon) hamburgerIcon.classList.remove('hidden');
+                        if (closeIcon) closeIcon.classList.add('hidden');
+                    }
+                });
+
+                // Close menu when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!mobileMenu.contains(e.target) && !mobileBtn.contains(e.target) && !mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                        if (hamburgerIcon) hamburgerIcon.classList.remove('hidden');
+                        if (closeIcon) closeIcon.classList.add('hidden');
+                    }
+                });
+            }
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
